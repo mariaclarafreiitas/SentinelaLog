@@ -1,0 +1,11 @@
+00******;05/11/2026;09:03;PC-9;sucesso;NORMAL;nenhuma irregularidade encontrada
+00******;05/11/2026;09:07;PC-50;sucesso;NORMAL;nenhuma irregularidade encontrada
+00******;05/11/2026;09:07;PC-14;sucesso;NORMAL;nenhuma irregularidade encontrada
+00******;05/11/2026;09:07;PC-01;sucesso;NORMAL;nenhuma irregularidade encontrada
+00******;05/11/2026;09:08;PC-8;sucesso;NORMAL;nenhuma irregularidade encontrada
+00******;05/11/2026;09:08;PC-16;sucesso;NORMAL;nenhuma irregularidade encontrada
+11******;05/11/2026;09:10;PC-60;falha;CRITICO;fora do horário permitido (5h às 7h), a tentativa de acesso falhou
+11******;05/11/2026;09:13;PC-67;falha;CRITICO;fora do horário permitido (6h às 8h), a tentativa de acesso falhou
+11******;05/11/2026;09:17;PC-68;falha;CRITICO;fora do horário permitido (6h às 9h), a tentativa de acesso falhou
+11******;05/11/2026;09:19;PC-3;falha;CRITICO;fora do horário permitido (6h às 9h), a tentativa de acesso falhou
+11******;05/11/2026;09:23;PC-22;falha;CRITICO;fora do horário permitido (6h às 9h), a tentativa de acesso falhou
