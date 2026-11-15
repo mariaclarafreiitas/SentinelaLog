@@ -3,6 +3,21 @@ from datetime import datetime
 ARQ_USUARIOS = "usuarios.csv"
 ARQ_ACESSOS = "acessos.csv"
 ARQ_BLOQUEADAS = "bloqueadas.txt"
+ARQ_LOG = "auditoria.csv"
+
+def registrar_auditoria(operacao, afetado, executor):
+    agora = datetime.now().strftime("%d/%m/%Y  %H:%M:%S")
+    arquivo = open(ARQ_LOG, "a", encoding="utf-8")
+    arquivo.write(f"{agora};{operacao};{afetado};{executor} \n")
+    arquivo.close()
+
+def consultar_auditoria():
+    log = ler_arquivo(ARQ_LOG)
+    if len(log) == 0:
+        print("Nenhum registro de auditoria")
+        return
+    for l in log:
+        print(f"{l[0]} | {l[1]} | afetado: {mascarar(l[2])} | por: {mascarar(l[3])}")
 
 
 def ler_arquivo(nome_arquivo):
@@ -191,6 +206,7 @@ def fazer_login():
                   maquina, resultado, nivel, explicacao)
 
     if negado:
+        registrar_auditoria("LOGIN_NEGADO", matricula, matricula)        
         print("ACESSO NEGADO.")
         mostrar_analise(maquina, nivel, explicacao)
         return None
@@ -199,12 +215,13 @@ def fazer_login():
         return None
 
     print(f"\nBem-vindo(a), {usuario[0]}! Perfil: {usuario[2]}")
+    registrar_auditoria("LOGIN", matricula, matricula)
     if nivel != "NORMAL":
         mostrar_analise(maquina, nivel, explicacao)
     return usuario
 
 
-def cadastrar_usuario():
+def cadastrar_usuario(logado):
     usuarios = ler_arquivo(ARQ_USUARIOS)
 
     nome = input("Nome: ").strip().replace(";", ",")
@@ -233,6 +250,7 @@ def cadastrar_usuario():
     usuarios.append([nome, matricula, perfil, str(inicio), str(fim), obs, senha])
     salvar_usuarios(usuarios)
     print(f"Usuário cadastrado! Horário permitido: {inicio}h às {fim}h")
+    registrar_auditoria("CADASTRO", matricula, logado[1])
 
 
 def listar_usuarios():
@@ -244,7 +262,7 @@ def listar_usuarios():
         print(f"{u[0]} | {mascarar(u[1])} | {u[2]} | {u[3]}h às {u[4]}h | {u[5]}")
 
 
-def revelar_matricula():
+def revelar_matricula(logado):
     usuarios = ler_arquivo(ARQ_USUARIOS)
     nome = input("Nome do usuário: ").strip().lower()
     encontrou = False
@@ -252,6 +270,7 @@ def revelar_matricula():
     for u in usuarios:
         if u[0].lower() == nome:
             print(f"Matrícula de {u[0]} ({u[2]}): {u[1]}")
+            registrar_auditoria("REVELAR_MATRICULA", u[1], logado[1])
             encontrou = True
     if not encontrou:
         print("Usuário não encontrado.")
@@ -303,6 +322,7 @@ def editar_usuario(logado):
             u[6] = senha
 
     salvar_usuarios(usuarios)
+    registrar_auditoria("EDICAO", u[1], logado[1])
     print("Usuário atualizado!")
 
 
@@ -321,10 +341,11 @@ def excluir_usuario(logado):
         return
     usuarios.remove(u)
     salvar_usuarios(usuarios)
+    registrar_auditoria("EXCLUSAO", u[1], logado[1])
     print("Usuário excluído!")
 
 
-def registrar_acesso_manual():
+def registrar_acesso_manual(logado):
     usuarios = ler_arquivo(ARQ_USUARIOS)
     matricula = input("Matrícula: ").strip()
     usuario = buscar_usuario(usuarios, matricula)
@@ -354,6 +375,7 @@ def registrar_acesso_manual():
     nivel, explicacao = analisar_risco(usuario, hora, maquina, resultado)
     data = datetime.now().strftime("%d/%m/%Y")
     salvar_acesso(matricula, data, f"{hora:02d}:00", maquina, resultado, nivel, explicacao)
+    registrar_auditoria("ACESSO_MANUAL", matricula, logado[1])
     mostrar_analise(maquina, nivel, explicacao)
 
 
@@ -389,6 +411,7 @@ def alterar_minha_senha(logado):
         return
     u[6] = senha
     salvar_usuarios(usuarios)
+    registrar_auditoria("ALTERAR_SENHA", logado[1], logado[1])
     print("Senha alterada!")
 
 
@@ -403,12 +426,13 @@ def menu_admin(logado):
         print("6 - Registrar acesso manual (simulação)")
         print("7 - Consultar todos os acessos")
         print("8 - Alterar minha senha")
+        print("9 - Consultar log de auditoria")
         print("0 - Sair da conta")
         op = input("Opção: ").strip()
 
         try:
             if op == "1":
-                cadastrar_usuario()
+                cadastrar_usuario(logado)
             elif op == "2":
                 listar_usuarios()
             elif op == "3":
@@ -416,13 +440,16 @@ def menu_admin(logado):
             elif op == "4":
                 excluir_usuario(logado)
             elif op == "5":
-                revelar_matricula()
+                revelar_matricula(logado)
             elif op == "6":
-                registrar_acesso_manual()
+                registrar_acesso_manual(logado)
             elif op == "7":
                 consultar_acessos("")
             elif op == "8":
                 alterar_minha_senha(logado)
+            elif op == "9":
+                consultar_auditoria()
+                registrar_auditoria("CONSULTA_LOG", "-", logado[1])
             elif op == "0":
                 break
             else:
